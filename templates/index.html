@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Loan Risk Prediction </title>
+
+```
+<style>
+    body{
+        font-family:'Segoe UI',sans-serif;
+        background:linear-gradient(135deg,#4e73df,#1cc88a);
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        margin:0;
+    }
+
+    .container{
+        width:500px;
+        background:white;
+        padding:30px;
+        border-radius:20px;
+        box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1{
+        text-align:center;
+        color:#333;
+        margin-bottom:10px;
+    }
+
+    .subtitle{
+        text-align:center;
+        color:gray;
+        margin-bottom:25px;
+    }
+
+    label{
+        display:block;
+        margin-top:12px;
+        margin-bottom:5px;
+        font-weight:600;
+        color:#444;
+    }
+
+    input,select{
+        width:100%;
+        padding:12px;
+        border:1px solid #ddd;
+        border-radius:10px;
+        font-size:15px;
+        box-sizing:border-box;
+    }
+
+    input:focus,
+    select:focus{
+        outline:none;
+        border-color:#4e73df;
+        box-shadow:0 0 8px rgba(78,115,223,0.3);
+    }
+
+    button{
+        width:100%;
+        padding:14px;
+        margin-top:20px;
+        border:none;
+        border-radius:10px;
+        background:#4e73df;
+        color:white;
+        font-size:18px;
+        font-weight:bold;
+        cursor:pointer;
+    }
+
+    button:hover{
+        background:#355ac9;
+    }
+
+    #result{
+        margin-top:25px;
+        text-align:center;
+        padding:15px;
+        border-radius:10px;
+        background:#f8f9fc;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<div class="container">
+
+```
+<h1>🏦 Loan Risk Prediction </h1>
+
+<p class="subtitle">
+    Predict whether a loan applicant is High Risk or Low Risk
+</p>
+
+<label>Applicant Income</label>
+<input type="number" id="income">
+
+<label>Coapplicant Income</label>
+<input type="number" id="coincome">
+
+<label>Loan Amount</label>
+<input type="number" id="loanAmount">
+
+<label>Loan Term (Months)</label>
+<input type="number" id="loanTerm">
+
+<label>Credit History</label>
+<select id="creditHistory">
+    <option value="1">Good (1)</option>
+    <option value="0">Poor (0)</option>
+</select>
+
+<button onclick="predictLoan()">Predict Risk</button>
+
+<div id="result"></div>
+```
+
+</div>
+
+<script>
+
+async function predictLoan(){
+
+    const data = {
+        ApplicantIncome: Number(document.getElementById("income").value),
+        CoapplicantIncome: Number(document.getElementById("coincome").value),
+        LoanAmount: Number(document.getElementById("loanAmount").value),
+        Loan_Amount_Term: Number(document.getElementById("loanTerm").value),
+        Credit_History: Number(document.getElementById("creditHistory").value)
+    };
+
+    const response = await fetch("/predict",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    let color =
+        result.prediction === "Low Risk"
+        ? "#1cc88a"
+        : "#e74a3b";
+
+    document.getElementById("result").innerHTML =
+    `
+    <h2 style="color:${color}">
+        ${result.prediction}
+    </h2>
+
+    <p>
+        Confidence Score:
+        <b>${result.confidence}%</b>
+    </p>
+    `;
+}
+
+</script>
+
+</body>
+</html>
